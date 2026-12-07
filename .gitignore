@@ -42,7 +42,31 @@ Desktop.ini
 *.swo
 *.log
 
-# Intermediate debug/verification assets & scratch scripts
+# One-off image generation, 3D rendering & post-processing scripts/tools
+apply_final_axes.py
+axis_drawer.py
+capture_renders.py
+capture_v2.py
+finalize_images.py
+generate_canvas.py
+generate_canvas_svg.py
+generate_metaphor_series.py
+generate_renders.py
+package_metaphor_series.py
+render_metaphor_trilogy.py
+restore_images.py
+update_renderer_v2.py
+render_view.html
+render_view_inlined.html
+render_view_v2.html
+three.min.js
+check_three.py
+inline_three.py
+test_curves.py
+test_spline.py
+test_webgl.py
+
+# Intermediate debug/verification images & dev screenshots
 check_*.png
 cleaned_*.png
 crop_*.png
@@ -60,15 +84,15 @@ vista_lateral_render.png
 vista_frontal_v2.png
 vista_lateral_v2.png
 screenshot_*.png
-render_view_inlined.html
-render_view_v2.html
-check_three.py
-inline_three.py
-test_curves.py
-test_spline.py
-test_webgl.py
 
-# Duplicate assets & raw PDF-extracted image fragments
+# Unused asset variants, duplicates & raw PDF-extracted image fragments
 hackathon_problem.pdf
 /urologia-oncologica.png
+static/urologia-oncologica.png
+static/hi_logo.png
+static/canvas_litia_template.png
+static/litia_icon.jpg
+static/litia_logo.jpg
+static/litia_symbol.png
+static/litia_symbol_transparent.png
 static/samples/

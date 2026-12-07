@@ -56,7 +56,7 @@ La aplicación Flask (`app.py` + `templates/index.html`) ofrece un flujo en dos 
   <img src="static/canvas_litia_presentation.png" alt="Business Model Canvas LitIA" width="880">
 </p>
 
-También disponible en formato vectorial editable en [`static/canvas_litia.svg`](static/canvas_litia.svg) y generado programáticamente con [`generate_canvas.py`](generate_canvas.py) / [`generate_canvas_svg.py`](generate_canvas_svg.py).
+También disponible en formato vectorial editable en [`static/canvas_litia.svg`](static/canvas_litia.svg).
 
 ---
 
@@ -95,37 +95,28 @@ Luego abrir `http://localhost:5000` en el navegador (en Windows también puede e
 
 ```text
 LitIA/
-├── app.py                                      # Backend Flask, análisis de TC, STONE Score y síntesis clínica
+├── app.py                                        # Backend Flask, análisis de TC, STONE Score y síntesis clínica
 ├── templates/
-│   └── index.html                              # Interfaz web responsiva (Tailwind CSS + Lucide)
+│   └── index.html                                # Interfaz web responsiva (Tailwind CSS + Lucide)
 ├── static/
-│   ├── presets/                                # Cortes TC de los 3 casos clínicos precargados
-│   ├── litia_*.png / .jpg                      # Identidad visual, banners e íconos de LitIA
-│   ├── canvas_litia_presentation.png           # Business Model Canvas (PNG)
-│   ├── canvas_litia_template.png               # Plantilla del Canvas (PNG)
-│   └── canvas_litia.svg                        # Business Model Canvas vectorial (SVG)
-├── uploads/                                    # Carpeta temporal para archivos subidos en tiempo de ejecución
-├── run_app.bat                                 # Lanzador rápido para Windows
-├── requirements.txt                            # Dependencias de Python
-├── comparativa_urologica_completa.png          # Comparativa 3D frontal vs. lateral
-├── vista_frontal_corregida.png                 # Render 3D vista frontal con ejes coordenados
-├── vista_lateral_corregida.png                 # Render 3D vista lateral con ejes coordenados
-├── metafora_trilogia_comparativa.png           # Tríptico visual de trayectorias ureterales
-├── metafora_1_manguera_degrade.png             # Panel 1 de la trilogía metafórica
-├── metafora_2_pasa_por_piedra.png              # Panel 2 de la trilogía metafórica
-├── metafora_3_no_atraviesa.png                 # Panel 3 de la trilogía metafórica
-├── generate_canvas.py / generate_canvas_svg.py # Generadores del Business Model Canvas
-├── render_metaphor_trilogy.py                  # Renderizado de la trilogía metafórica
-├── generate_metaphor_series.py                 # Serie auxiliar de metáforas visuales
-├── package_metaphor_series.py                  # Empaquetado del tríptico comparativo
-├── axis_drawer.py / apply_final_axes.py        # Dibujo y superposición de ejes 3D (X, Y, Z)
-├── generate_renders.py / update_renderer_v2.py # Escenas WebGL/Three.js de referencia
-├── capture_renders.py / capture_v2.py          # Captura headless con Selenium
-├── finalize_images.py / restore_images.py      # Postprocesamiento de imágenes
-├── render_view.html / three.min.js             # Escena HTML/Three.js para renders 3D
+│   ├── presets/                                  # Cortes TC de los 3 casos clínicos precargados
+│   ├── litia_banner.png                          # Banner principal de LitIA
+│   ├── litia_symbol_square.png                   # Ícono/logo usado en la interfaz web
+│   ├── canvas_litia_presentation.png             # Business Model Canvas (PNG)
+│   └── canvas_litia.svg                          # Business Model Canvas vectorial (SVG)
+├── uploads/                                      # Carpeta temporal para archivos subidos en tiempo de ejecución
+├── run_app.bat                                   # Lanzador rápido para Windows
+├── requirements.txt                              # Dependencias de Python
+├── comparativa_urologica_completa.png            # Comparativa 3D frontal vs. lateral
+├── vista_frontal_corregida.png                   # Render 3D vista frontal con ejes coordenados
+├── vista_lateral_corregida.png                   # Render 3D vista lateral con ejes coordenados
+├── metafora_trilogia_comparativa.png             # Tríptico visual de trayectorias ureterales
+├── metafora_1_manguera_degrade.png               # Panel 1 de la trilogía metafórica
+├── metafora_2_pasa_por_piedra.png                # Panel 2 de la trilogía metafórica
+├── metafora_3_no_atraviesa.png                   # Panel 3 de la trilogía metafórica
 ├── Problemática Urología Hackathon 2026.pptx.pdf # Presentación original del desafío
-├── Litos1.pdf                                  # Bibliografía: De Perrot et al. (2019)
-└── litos2.pdf                                  # Bibliografía: Jendeberg et al. (2020)
+├── Litos1.pdf                                    # Bibliografía: De Perrot et al. (2019)
+└── litos2.pdf                                    # Bibliografía: Jendeberg et al. (2020)
 ```
 
 ---
