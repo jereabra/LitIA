@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="static/litia_banner.png" alt="LitIA Logo" width="460">
+  <img src="assets/branding/litia_banner.png" alt="LitIA Logo" width="460">
 </p>
 
 # LitIA — Diferenciación de Litos Ureterales Distales vs. Flebolitos Pélvicos
@@ -15,13 +15,13 @@ Prototipo web de soporte a la decisión clínica y conjunto de activos visuales/
 En la guardia urológica, las calcificaciones pelvianas cercanas al trayecto del uréter distal representan un dilema diagnóstico frecuente: un **lito ureteral** requiere manejo activo para prevenir uropatía obstructiva o sepsis, mientras que un **flebolito** es una calcificación venosa benigna que no justifica intervenciones invasivas (como una ureteroscopía).
 
 <p align="center">
-  <img src="comparativa_urologica_completa.png" alt="Comparativa 3D frontal vs lateral de lito vs flebolito" width="880">
+  <img src="assets/visuals/comparativa_urologica_completa.png" alt="Comparativa 3D frontal vs lateral de lito vs flebolito" width="880">
   <br>
   <em>Ilustración 3D comparativa: en vista frontal (izquierda) ambas calcificaciones aparentan alinearse con el uréter; al rotar a vista lateral (derecha) se distingue si la lesión es intraluminal (lito) o extraluminal (flebolito).</em>
 </p>
 
 <p align="center">
-  <img src="metafora_trilogia_comparativa.png" alt="Trilogía metafórica de trayectoria ureteral" width="880">
+  <img src="assets/visuals/metafora_trilogia_comparativa.png" alt="Trilogía metafórica de trayectoria ureteral" width="880">
   <br>
   <em>Trilogía visual del desafío de seguimiento ureteral: trayecto desvanecido sin contraste, trayecto atravesando el cálculo (lito) vs. trayecto independiente de la calcificación (flebolito).</em>
 </p>
@@ -53,10 +53,10 @@ La aplicación Flask (`app.py` + `templates/index.html`) ofrece un flujo en dos 
 ## Business Model Canvas
 
 <p align="center">
-  <img src="static/canvas_litia_presentation.png" alt="Business Model Canvas LitIA" width="880">
+  <img src="assets/canvas/canvas_litia_presentation.png" alt="Business Model Canvas LitIA" width="880">
 </p>
 
-También disponible en formato vectorial editable en [`static/canvas_litia.svg`](static/canvas_litia.svg).
+También disponible en formato vectorial editable en [`assets/canvas/canvas_litia.svg`](assets/canvas/canvas_litia.svg).
 
 ---
 
@@ -96,33 +96,38 @@ Luego abrir `http://localhost:5000` en el navegador (en Windows también puede e
 ```text
 LitIA/
 ├── app.py                                        # Backend Flask, análisis de TC, STONE Score y síntesis clínica
+├── requirements.txt                              # Dependencias de Python
+├── run_app.bat                                   # Lanzador rápido para Windows
 ├── templates/
 │   └── index.html                                # Interfaz web responsiva (Tailwind CSS + Lucide)
 ├── static/
-│   ├── presets/                                  # Cortes TC de los 3 casos clínicos precargados
-│   ├── litia_banner.png                          # Banner principal de LitIA
-│   ├── litia_symbol_square.png                   # Ícono/logo usado en la interfaz web
-│   ├── canvas_litia_presentation.png             # Business Model Canvas (PNG)
-│   └── canvas_litia.svg                          # Business Model Canvas vectorial (SVG)
+│   ├── litia_symbol_square.png                   # Ícono/logo servido por la app web
+│   └── presets/                                  # Cortes TC de los 3 casos clínicos precargados
 ├── uploads/                                      # Carpeta temporal para archivos subidos en tiempo de ejecución
-├── run_app.bat                                   # Lanzador rápido para Windows
-├── requirements.txt                              # Dependencias de Python
-├── comparativa_urologica_completa.png            # Comparativa 3D frontal vs. lateral
-├── vista_frontal_corregida.png                   # Render 3D vista frontal con ejes coordenados
-├── vista_lateral_corregida.png                   # Render 3D vista lateral con ejes coordenados
-├── metafora_trilogia_comparativa.png             # Tríptico visual de trayectorias ureterales
-├── metafora_1_manguera_degrade.png               # Panel 1 de la trilogía metafórica
-├── metafora_2_pasa_por_piedra.png                # Panel 2 de la trilogía metafórica
-├── metafora_3_no_atraviesa.png                   # Panel 3 de la trilogía metafórica
-├── Problemática Urología Hackathon 2026.pptx.pdf # Presentación original del desafío
-├── Litos1.pdf                                    # Bibliografía: De Perrot et al. (2019)
-└── litos2.pdf                                    # Bibliografía: Jendeberg et al. (2020)
+├── assets/
+│   ├── branding/
+│   │   └── litia_banner.png                      # Banner principal de LitIA
+│   ├── canvas/
+│   │   ├── canvas_litia_presentation.png         # Business Model Canvas (PNG)
+│   │   └── canvas_litia.svg                      # Business Model Canvas vectorial (SVG)
+│   └── visuals/
+│       ├── comparativa_urologica_completa.png    # Comparativa 3D frontal vs. lateral
+│       ├── vista_frontal_corregida.png           # Vista frontal 3D con ejes coordenados
+│       ├── vista_lateral_corregida.png           # Vista lateral 3D con ejes coordenados
+│       ├── metafora_trilogia_comparativa.png     # Tríptico visual de trayectorias ureterales
+│       ├── metafora_1_manguera_degrade.png       # Panel 1 de la trilogía metafórica
+│       ├── metafora_2_pasa_por_piedra.png        # Panel 2 de la trilogía metafórica
+│       └── metafora_3_no_atraviesa.png           # Panel 3 de la trilogía metafórica
+└── docs/
+    ├── Problemática Urología Hackathon 2026.pptx.pdf  # Presentación original del desafío
+    ├── Litos1.pdf                                     # Bibliografía: De Perrot et al. (2019)
+    └── litos2.pdf                                     # Bibliografía: Jendeberg et al. (2020)
 ```
 
 ---
 
 ## Referencias Bibliográficas
 
-- **De Perrot, T. et al. (2019).** *Differentiating kidney stones from phleboliths in unenhanced low-dose computed tomography using radiomics and machine learning.* European Radiology. (`Litos1.pdf`)
-- **Jendeberg, J., Thunberg, P., & Lidén, M. (2020).** *Differentiation of distal ureteral stones and pelvic phleboliths using a convolutional neural network.* Urolithiasis. (`litos2.pdf`)
+- **De Perrot, T. et al. (2019).** *Differentiating kidney stones from phleboliths in unenhanced low-dose computed tomography using radiomics and machine learning.* European Radiology. ([`docs/Litos1.pdf`](docs/Litos1.pdf))
+- **Jendeberg, J., Thunberg, P., & Lidén, M. (2020).** *Differentiation of distal ureteral stones and pelvic phleboliths using a convolutional neural network.* Urolithiasis. ([`docs/litos2.pdf`](docs/litos2.pdf))
 - **Moore, C. L. et al. (2014).** *Derivation and validation of a clinical prediction rule for uncomplicated ureteral stone — the STONE score.* BMJ.
