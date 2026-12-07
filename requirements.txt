@@ -1,0 +1,9 @@
+# Core web application (app.py)
+Flask>=3.0.0
+numpy>=1.26.0
+Pillow>=10.0.0
+pydicom>=2.4.0
+
+# Optional dependencies for visualization & figure-generation scripts
+scipy>=1.11.0
+selenium>=4.15.0

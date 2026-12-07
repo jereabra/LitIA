@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments & env secrets
+.env
+.env.*
+venv/
+.venv/
+ENV/
+env/
+
+# Runtime uploads
+uploads/*
+!uploads/.gitkeep
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*.log
+
+# Intermediate debug/verification assets & scratch scripts
+check_*.png
+cleaned_*.png
+crop_*.png
+final_axes_*.png
+final_left_*.png
+final_right_*.png
+frontal_pure_*.png
+restored_*.png
+subagent_*.png
+thumb_*.png
+user_*.png
+uro_frontal_pure_thumb.png
+vista_frontal_render.png
+vista_lateral_render.png
+vista_frontal_v2.png
+vista_lateral_v2.png
+screenshot_*.png
+render_view_inlined.html
+render_view_v2.html
+check_three.py
+inline_three.py
+test_curves.py
+test_spline.py
+test_webgl.py
+
+# Duplicate assets & raw PDF-extracted image fragments
+hackathon_problem.pdf
+/urologia-oncologica.png
+static/samples/

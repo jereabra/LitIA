@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LitIA - Diagnóstico Urológico Inteligente</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/static/litia_symbol_square.png">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    :root {
+      --hi-green: #008542;
+      --hi-green-hover: #006b35;
+    }
+    .bg-hi-green { background-color: var(--hi-green); }
+    .bg-hi-green:hover { background-color: var(--hi-green-hover); }
+    .text-hi-green { color: var(--hi-green); }
+    .border-hi-green { border-color: var(--hi-green); }
+
+    @media print {
+      body { background: white !important; font-size: 10.5pt; color: #111827; }
+      .no-print { display: none !important; }
+      #view_diagnostico { display: block !important; }
+      #view_validacion { display: block !important; page-break-before: always; margin-top: 2rem; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header Común -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs no-print">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="goToDiagnosis()">
+        <div class="w-10 h-10 rounded-xl overflow-hidden shadow-xs border border-cyan-200 bg-white flex-shrink-0 flex items-center justify-center p-0.5">
+          <img src="/static/litia_symbol_square.png" alt="LitIA Logo" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <span class="font-extrabold text-slate-900 text-lg tracking-tight block leading-tight">Lit<span class="text-cyan-500">IA</span></span>
+          <p class="text-[11px] text-slate-500">Diferenciación de Litos Distales vs Flebolitos Pélvicos</p>
+        </div>
+      </div>
+
+      <!-- Selector de Casos Rápidos y Carga -->
+      <div class="flex items-center space-x-2 text-xs">
+        <span class="text-slate-400 font-medium hidden md:inline">Casos de prueba:</span>
+        <button onclick="loadPreset('caso1')" id="btn_caso1" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-medium transition border border-emerald-200">
+          Caso 1 (Lito)
+        </button>
+        <button onclick="loadPreset('caso2')" id="btn_caso2" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition border border-slate-200">
+          Caso 2 (Flebolito)
+        </button>
+        <button onclick="loadPreset('caso3')" id="btn_caso3" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 font-medium transition border border-amber-200">
+          Caso 3 (Dudoso)
+        </button>
+        <label class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-medium cursor-pointer transition flex items-center space-x-1.5 shadow-xs">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-slate-300"></i>
+          <span>Cargar TC</span>
+          <input type="file" id="ct_file_input" accept=".dcm,.dicom,.jpg,.jpeg,.png" onchange="uploadAndAnalyzeImage()" class="hidden">
+        </label>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+
+    <!-- ================================================================= -->
+    <!-- VISTA 1: A PRIMERA VISTA — DIAGNÓSTICO RESULTANTE EN CONSULTA     -->
+    <!-- ================================================================= -->
+    <div id="view_diagnostico" class="space-y-5">
+      
+      <!-- Ficha rápida de Paciente -->
+      <div class="flex flex-wrap items-center justify-between pb-3 border-b border-slate-200 gap-2">
+        <div class="flex items-center space-x-3">
+          <div class="w-2.5 h-2.5 rounded-full bg-emerald-600"></div>
+          <div class="text-xs text-slate-600">
+            Paciente: <span id="diag_patient_name" class="font-bold text-slate-900">Carlos M.</span> • 
+            <span id="diag_patient_age">42</span> años • 
+            Sexo: <span id="diag_patient_sex">Masculino</span>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2 text-xs text-slate-500">
+          <span>Estudio: Tomografía Computada sin Contraste (NECT)</span>
+        </div>
+      </div>
+
+      <!-- Cuadrícula Principal: Imagen TC vs Diagnóstico Resultante -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Columna Izquierda: Imagen Tomográfica Limpia + Casillas Obstructivas -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">Corte Tomográfico Axial</span>
+            <span id="diag_hu_badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+              740 HU
+            </span>
+          </div>
+
+          <div class="p-4 bg-slate-950 flex items-center justify-center min-h-[320px]">
+            <img id="ct_display_image" src="/static/presets/caso1_lito.jpg" alt="Corte axial limpio" class="max-h-[320px] max-w-full object-contain rounded-lg">
+          </div>
+
+          <!-- Métricas directas de corte -->
+          <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-4 text-xs">
+            <div>
+              <span class="text-slate-500 block text-[11px]">Atenuación</span>
+              <span id="diag_mean_hu" class="font-bold text-slate-900">740 HU</span>
+              <span class="text-slate-400 text-[11px]">(pico: <span id="diag_max_hu">980 HU</span>)</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[11px]">Morfología</span>
+              <span id="diag_sphericity_desc" class="font-bold text-slate-900">Irregular / facetada</span>
+            </div>
+          </div>
+
+          <!-- Casillas de Verificación Rápidas (Signos Obstructivos) -->
+          <div class="p-4 bg-white border-t border-slate-200 space-y-2 text-xs">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Signos Obstructivos en TC:</span>
+            <div class="flex flex-wrap gap-4 pt-0.5">
+              <label class="flex items-center space-x-2 cursor-pointer text-slate-700 hover:text-slate-900">
+                <input type="checkbox" id="quick_tc_hydronephrosis" checked onchange="syncFromQuickCheckboxes()" class="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600">
+                <span>Hidronefrosis ipsilateral</span>
+              </label>
+              <label class="flex items-center space-x-2 cursor-pointer text-slate-700 hover:text-slate-900">
+                <input type="checkbox" id="quick_tc_ureteral_dilation" checked onchange="syncFromQuickCheckboxes()" class="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600">
+                <span>Dilatación ureteral</span>
+              </label>
+              <label class="flex items-center space-x-2 cursor-pointer text-slate-700 hover:text-slate-900">
+                <input type="checkbox" id="quick_tc_fat_stranding" checked onchange="syncFromQuickCheckboxes()" class="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600">
+                <span>Estrías grasas</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Diagnóstico Resultante y Conducta -->
+        <div class="lg:col-span-6 space-y-4">
+          
+          <!-- Tarjeta de Diagnóstico Resultante -->
+          <div id="card_diagnostico_resultado" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+            
+            <div class="space-y-1">
+              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Diagnóstico Resultante</span>
+              <h1 id="diag_result_title" class="text-2xl font-bold text-slate-900 tracking-tight">Lito Ureteral Distal</h1>
+              <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200" id="diag_probability_badge">
+                Alta probabilidad (>90%)
+              </div>
+            </div>
+
+            <!-- Conducta Clínica -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Conducta Sugerida</span>
+              <p id="diag_conduct_text" class="text-xs text-slate-700 leading-relaxed font-medium">
+                Estudio tomográfico sin contraste suficiente para la toma de decisión clínica. Proceder a manejo expulsivo o interconsulta urológica sin necesidad de contraste endovenoso.
+              </p>
+            </div>
+
+            <!-- Puntos Clave Determinantes -->
+            <div class="space-y-2 pt-1">
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Criterios Determinantes:</span>
+              <ul id="diag_key_bullets" class="space-y-2 text-xs text-slate-700">
+                <!-- Se llena dinámicamente con los puntos esenciales -->
+              </ul>
+            </div>
+
+            <!-- Acciones -->
+            <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row gap-3 no-print">
+              <button type="button" onclick="goToValidation()" class="flex-1 py-3 px-4 bg-hi-green hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center justify-center space-x-2 transition shadow-sm">
+                <span>Ver Respaldo y Editar Datos Clínicos</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="window.print()" class="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center justify-center space-x-2 transition border border-slate-200">
+                <i data-lucide="printer" class="w-4 h-4 text-slate-500"></i>
+                <span>Imprimir</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================================= -->
+    <!-- VISTA 2: RESPALDO, VALIDACIÓN Y EDICIÓN CLÍNICA (A DEMANDA)       -->
+    <!-- ================================================================= -->
+    <div id="view_validacion" class="space-y-6 hidden">
+
+      <!-- Barra Superior de Navegación de Validación -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 no-print">
+        <button type="button" onclick="goToDiagnosis()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center space-x-2 transition border border-slate-200">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Volver al Diagnóstico</span>
+        </button>
+
+        <div class="flex items-center space-x-3">
+          <span id="val_stone_total_badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            STONE Score: 13 / 13 pts (Alto Riesgo)
+          </span>
+          <button type="button" onclick="goToDiagnosis()" class="px-4 py-2 bg-hi-green hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition shadow-xs">
+            Ver Diagnóstico Resultante
+          </button>
+        </div>
+      </div>
+
+      <!-- Cuadrícula de Validación: 4 Módulos con Controles Editables -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+
+        <!-- MÓDULO 1: ENTREVISTA MÉDICA Y SÍNTOMAS (EDITABLE) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-xs">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <span class="text-xs font-bold text-slate-900 uppercase tracking-wide">1. Entrevista Médica y Síntomas</span>
+            <span class="text-[11px] text-slate-400 font-medium">Parámetros del Paciente</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="col-span-2">
+              <label class="block text-slate-500 mb-1 font-medium">Nombre / Identificador</label>
+              <input type="text" id="edit_patient_name" oninput="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600 transition">
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1 font-medium">Edad</label>
+              <input type="number" id="edit_patient_age" oninput="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600 transition">
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1 font-medium">Sexo Biológico</label>
+              <select id="edit_patient_sex" onchange="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600 transition">
+                <option value="Masculino">Masculino (+2 pts)</option>
+                <option value="Femenino">Femenino (0 pts)</option>
+              </select>
+            </div>
+            <div class="col-span-2">
+              <label class="block text-slate-500 mb-1 font-medium">Tipo de Dolor (Entrevista)</label>
+              <select id="edit_pain_type" onchange="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600 transition">
+                <option value="Cólico renal agudo típico irradiado">Cólico renal agudo típico irradiado</option>
+                <option value="Dolor sordo no cólico en pelvis">Dolor sordo / molestia pélvica atípica</option>
+                <option value="Asintomático / Hallazgo incidental">Asintomático / Hallazgo incidental</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1 font-medium">Lateralidad</label>
+              <select id="edit_side" onchange="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600 transition">
+                <option value="Derecho">Derecho</option>
+                <option value="Izquierdo">Izquierdo</option>
+                <option value="Bilateral">Bilateral</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1 font-medium">Evolución del Dolor</label>
+              <select id="edit_timing" onchange="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600 transition">
+                <option value="4">&lt; 6 h (+1 pto)</option>
+                <option value="12">6 a 24 h (+3 pts)</option>
+                <option value="36">&gt; 24 h (0 pts)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1 font-medium">Náuseas y Vómitos</label>
+              <select id="edit_nausea" onchange="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600 transition">
+                <option value="Vómitos">Vómitos (+2 pts)</option>
+                <option value="Náuseas">Náuseas sin vómito (+1 pto)</option>
+                <option value="Ninguno">Ninguno (0 pts)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1 font-medium">Origen / Etnia</label>
+              <select id="edit_origin" onchange="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600 transition">
+                <option value="No afroamericano">No afroamericano (+3 pts)</option>
+                <option value="Afroamericano">Afroamericano (0 pts)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- MÓDULO 2: SEDIMENTO URINARIO Y LABORATORIO (EDITABLE) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-xs">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <span class="text-xs font-bold text-slate-900 uppercase tracking-wide">2. Sedimento Urinario y Laboratorio</span>
+            <span class="text-[11px] text-slate-400 font-medium">Parámetros Bioquímicos</span>
+          </div>
+
+          <div class="space-y-3">
+            <!-- Microhematuria Checkbox -->
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <label class="flex items-center space-x-2.5 cursor-pointer font-medium text-slate-800">
+                <input type="checkbox" id="edit_hematuria" onchange="onDataChanged()" class="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600">
+                <span>Microhematuria positiva en sedimento (+3 pts STONE)</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-500 mb-1 font-medium">Cristaluria en Orina</label>
+                <select id="edit_crystals" onchange="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600 transition">
+                  <option value="Oxalato de Calcio dihidrato">Oxalato de Calcio dihidrato</option>
+                  <option value="Oxalato de Calcio monohidrato">Oxalato de Calcio monohidrato</option>
+                  <option value="Ácido Úrico">Ácido Úrico</option>
+                  <option value="Fosfato Amónico Magnésico">Fosfato Amónico Magnésico</option>
+                  <option value="Ninguno">Sin cristales</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-500 mb-1 font-medium">Leucocituria</label>
+                <select id="edit_leukocytes" onchange="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600 transition">
+                  <option value="Normal (<3/c)">Normal (&lt; 5/c)</option>
+                  <option value="Leucocituria leve (8-10/c)">Leucocituria (5-15/c)</option>
+                  <option value="Piuria franca (>20/c)">Piuria (&gt; 20/c)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-500 mb-1 font-medium">Creatinina Basal</label>
+                <input type="text" id="edit_hce_creatinina" oninput="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800">
+              </div>
+              <div>
+                <label class="block text-slate-500 mb-1 font-medium">Ácido Úrico / Gota</label>
+                <input type="text" id="edit_hce_uric" oninput="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-slate-500 mb-1 font-medium">Medicación Actual y Hábitos</label>
+              <input type="text" id="edit_hce_medicacion" oninput="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800">
+            </div>
+          </div>
+        </div>
+
+        <!-- MÓDULO 3: HALLAZGOS EN TC (EDITABLE) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-xs">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <span class="text-xs font-bold text-slate-900 uppercase tracking-wide">3. Hallazgos en TC</span>
+            <span class="text-[11px] text-slate-400 font-medium">Signos Tomográficos</span>
+          </div>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center space-x-2.5 cursor-pointer text-slate-800 hover:bg-slate-100 transition">
+                <input type="checkbox" id="edit_tc_hydronephrosis" onchange="syncFromEditCheckboxes()" class="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600">
+                <span>Hidronefrosis ipsilateral</span>
+              </label>
+
+              <label class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center space-x-2.5 cursor-pointer text-slate-800 hover:bg-slate-100 transition">
+                <input type="checkbox" id="edit_tc_ureteral_dilation" onchange="syncFromEditCheckboxes()" class="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600">
+                <span>Dilatación ureteral</span>
+              </label>
+
+              <label class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center space-x-2.5 cursor-pointer text-slate-800 hover:bg-slate-100 transition">
+                <input type="checkbox" id="edit_tc_fat_stranding" onchange="syncFromEditCheckboxes()" class="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600">
+                <span>Estrías en grasa</span>
+              </label>
+
+              <label class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center space-x-2.5 cursor-pointer text-slate-800 hover:bg-slate-100 transition">
+                <input type="checkbox" id="edit_tc_rim_sign" onchange="onDataChanged()" class="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600">
+                <span>Signo del halo (Rim sign)</span>
+              </label>
+
+              <label class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center space-x-2.5 cursor-pointer text-slate-800 hover:bg-slate-100 transition">
+                <input type="checkbox" id="edit_tc_comet_tail" onchange="onDataChanged()" class="w-4 h-4 rounded text-slate-700 focus:ring-slate-600">
+                <span>Cola de cometa (Comet)</span>
+              </label>
+
+              <label class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center space-x-2.5 cursor-pointer text-slate-800 hover:bg-slate-100 transition">
+                <input type="checkbox" id="edit_tc_central_lucency" onchange="onDataChanged()" class="w-4 h-4 rounded text-slate-700 focus:ring-slate-600">
+                <span>Lucencia central</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-slate-500 mb-1 font-medium">Atenuación Medida (HU)</label>
+                <input type="number" id="edit_mean_hu" oninput="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-bold">
+              </div>
+              <div>
+                <label class="block text-slate-500 mb-1 font-medium">Flebolitos en Pelvis</label>
+                <select id="edit_other_phleboliths" onchange="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800">
+                  <option value="No observados">No observados</option>
+                  <option value="Sí, múltiples bilaterales">Múltiples bilaterales</option>
+                  <option value="Escasos">Escasos aislados</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MÓDULO 4: ESTUDIOS PREVIOS Y ANTECEDENTES (EDITABLE) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-xs">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <span class="text-xs font-bold text-slate-900 uppercase tracking-wide">4. Estudios previos y antecedentes</span>
+            <span class="text-[11px] text-slate-400 font-medium">Historial y PACS</span>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-slate-500 mb-1 font-medium">Estudio Previo Identificado</label>
+              <input type="text" id="edit_pacs_estudio" oninput="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-medium">
+            </div>
+
+            <div>
+              <label class="block text-slate-500 mb-1 font-medium">Comportamiento en la Misma Coordenada</label>
+              <select id="edit_pacs_behavior" onchange="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-medium">
+                <option value="nueva">Lesión NUEVA en trayecto de excreción (Cálculo agudo en descenso)</option>
+                <option value="preexistente">Calcificación ya presente idéntica hace años (Flebolito crónico estable)</option>
+                <option value="sin_estudio">Sin estudio previo comparable en coordenadas pelvianas</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-slate-500 mb-1 font-medium">Detalle del Hallazgo Longitudinal</label>
+              <textarea id="edit_pacs_hallazgo" rows="2" oninput="onDataChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 leading-relaxed"></textarea>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pie de Validación con Botón de Regreso -->
+      <div class="pt-4 border-t border-slate-200 flex justify-between items-center no-print">
+        <button type="button" onclick="goToDiagnosis()" class="px-5 py-2.5 bg-hi-green hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center space-x-2 transition shadow-xs">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Volver al Diagnóstico Resultante</span>
+        </button>
+
+        <button type="button" onclick="window.print()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center space-x-2 transition border border-slate-200">
+          <i data-lucide="printer" class="w-4 h-4 text-slate-500"></i>
+          <span>Imprimir Respaldo Completo</span>
+        </button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- JavaScript -->
+  <script>
+    let currentData = null;
+    let currentView = "{{ initial_view or 'diagnostico' }}";
+
+    document.addEventListener("DOMContentLoaded", function() {
+      lucide.createIcons();
+      if (window.location.pathname.includes('/validacion')) {
+        currentView = 'validacion';
+      }
+      loadPreset('caso1');
+    });
+
+    function renderView(viewName) {
+      currentView = viewName;
+      const viewDiag = document.getElementById('view_diagnostico');
+      const viewVal = document.getElementById('view_validacion');
+
+      if (viewName === 'validacion') {
+        viewDiag.classList.add('hidden');
+        viewVal.classList.remove('hidden');
+      } else {
+        viewVal.classList.add('hidden');
+        viewDiag.classList.remove('hidden');
+      }
+      window.scrollTo(0, 0);
+      lucide.createIcons();
+    }
+
+    function goToValidation() {
+      history.pushState({ view: 'validacion' }, '', '/validacion');
+      renderView('validacion');
+    }
+
+    function goToDiagnosis() {
+      history.pushState({ view: 'diagnostico' }, '', '/');
+      renderView('diagnostico');
+    }
+
+    window.addEventListener('popstate', function(e) {
+      if (window.location.pathname.includes('/validacion')) {
+        renderView('validacion');
+      } else {
+        renderView('diagnostico');
+      }
+    });
+
+    async function loadPreset(caseId) {
+      ['caso1', 'caso2', 'caso3'].forEach(id => {
+        const btn = document.getElementById(`btn_${id}`);
+        if (btn) {
+          if (id === caseId) {
+            btn.classList.add('ring-2', 'ring-slate-900', 'font-bold');
+          } else {
+            btn.classList.remove('ring-2', 'ring-slate-900', 'font-bold');
+          }
+        }
+      });
+
+      try {
+        const resp = await fetch(`/api/preset/${caseId}`);
+        const data = await resp.json();
+        currentData = data;
+        populateAllFields(data);
+        renderView(currentView);
+      } catch (err) {
+        console.error("Error al cargar preset:", err);
+      }
+    }
+
+    function populateAllFields(data) {
+      const p = data.preset;
+      const ct = data.ct_analysis;
+      const ssIn = p.stone_score_inputs || {};
+      const c2 = p.capa2_data || {};
+      const sec = p.tc_findings.secondary_signs || {};
+
+      // 1. Población de Controles Editables
+      document.getElementById('edit_patient_name').value = p.patient.name;
+      document.getElementById('edit_patient_age').value = p.patient.age;
+      document.getElementById('edit_patient_sex').value = p.patient.sex;
+
+      document.getElementById('edit_pain_type').value = p.symptoms.pain_type;
+      document.getElementById('edit_side').value = p.symptoms.side;
+      
+      const tVal = parseFloat(ssIn.timing_hours);
+      document.getElementById('edit_timing').value = (tVal < 6) ? "4" : ((tVal <= 24) ? "12" : "36");
+      document.getElementById('edit_nausea').value = ssIn.nausea_vomiting;
+      document.getElementById('edit_origin').value = ssIn.origin_race;
+      document.getElementById('edit_hematuria').checked = Boolean(ssIn.hematuria);
+
+      document.getElementById('edit_crystals').value = p.sediment.crystals || 'Ninguno';
+      document.getElementById('edit_leukocytes').value = p.sediment.leukocytes || 'Normal (<3/c)';
+      
+      document.getElementById('edit_hce_creatinina').value = c2.hce?.analitica_historica || '';
+      document.getElementById('edit_hce_uric').value = p.history?.comorbidities || '';
+      document.getElementById('edit_hce_medicacion').value = c2.hce?.medicacion_actual || '';
+
+      // Casillas tomográficas
+      const isHydronephrosis = Boolean(sec.hydronephrosis);
+      const isUreteral = Boolean(sec.ureteral_dilation);
+      const isFat = Boolean(sec.fat_stranding);
+
+      document.getElementById('quick_tc_hydronephrosis').checked = isHydronephrosis;
+      document.getElementById('quick_tc_ureteral_dilation').checked = isUreteral;
+      document.getElementById('quick_tc_fat_stranding').checked = isFat;
+
+      document.getElementById('edit_tc_hydronephrosis').checked = isHydronephrosis;
+      document.getElementById('edit_tc_ureteral_dilation').checked = isUreteral;
+      document.getElementById('edit_tc_fat_stranding').checked = isFat;
+
+      // TC Features
+      const detNames = (ct.detected_features || []).map(f => f.nombre.toLowerCase());
+      document.getElementById('edit_tc_rim_sign').checked = detNames.some(n => n.includes('halo') || n.includes('rim'));
+      document.getElementById('edit_tc_comet_tail').checked = detNames.some(n => n.includes('cometa') || n.includes('comet'));
+      document.getElementById('edit_tc_central_lucency').checked = detNames.some(n => n.includes('lucencia'));
+
+      document.getElementById('edit_mean_hu').value = ct.mean_hu;
+      document.getElementById('edit_other_phleboliths').value = p.tc_findings.other_phleboliths;
+
+      // PACS
+      const pacs = c2.pacs_comparativa || {};
+      document.getElementById('edit_pacs_estudio').value = pacs.estudio_anterior || '';
+      const pacsConc = (pacs.conclusion_temporal || '').toLowerCase();
+      if (pacsConc.includes('preexistente') || pacsConc.includes('estable') || pacsConc.includes('crónica') || pacsConc.includes('cronica')) {
+        document.getElementById('edit_pacs_behavior').value = 'preexistente';
+      } else if (pacsConc.includes('nueva') || pacsConc.includes('descenso')) {
+        document.getElementById('edit_pacs_behavior').value = 'nueva';
+      } else {
+        document.getElementById('edit_pacs_behavior').value = 'sin_estudio';
+      }
+      document.getElementById('edit_pacs_hallazgo').value = pacs.hallazgo_longitudinal || '';
+
+      // Imagen
+      document.getElementById('ct_display_image').src = ct.annotated_image;
+      document.getElementById('diag_hu_badge').innerText = `${ct.mean_hu} HU`;
+      document.getElementById('diag_mean_hu').innerText = `${ct.mean_hu} HU`;
+      document.getElementById('diag_max_hu').innerText = `${ct.max_hu} HU`;
+      document.getElementById('diag_sphericity_desc').innerText = ct.sphericity > 0.65 ? 'Esférica regular' : 'Irregular / facetada';
+
+      // Actualizar Diagnóstico y STONE
+      updateDiagnosisDisplay(data.report, data.stone_score, p.patient);
+    }
+
+    // Sincronización bidireccional de casillas rápidas en Vista 1
+    function syncFromQuickCheckboxes() {
+      const h = document.getElementById('quick_tc_hydronephrosis').checked;
+      const u = document.getElementById('quick_tc_ureteral_dilation').checked;
+      const f = document.getElementById('quick_tc_fat_stranding').checked;
+
+      document.getElementById('edit_tc_hydronephrosis').checked = h;
+      document.getElementById('edit_tc_ureteral_dilation').checked = u;
+      document.getElementById('edit_tc_fat_stranding').checked = f;
+
+      onDataChanged();
+    }
+
+    function syncFromEditCheckboxes() {
+      const h = document.getElementById('edit_tc_hydronephrosis').checked;
+      const u = document.getElementById('edit_tc_ureteral_dilation').checked;
+      const f = document.getElementById('edit_tc_fat_stranding').checked;
+
+      document.getElementById('quick_tc_hydronephrosis').checked = h;
+      document.getElementById('quick_tc_ureteral_dilation').checked = u;
+      document.getElementById('quick_tc_fat_stranding').checked = f;
+
+      onDataChanged();
+    }
+
+    // Recalcular diagnóstico cuando se manipula cualquier dato
+    async function onDataChanged() {
+      const name = document.getElementById('edit_patient_name').value || 'Paciente';
+      const age = document.getElementById('edit_patient_age').value || '--';
+      const sex = document.getElementById('edit_patient_sex').value;
+
+      const painType = document.getElementById('edit_pain_type').value;
+      const side = document.getElementById('edit_side').value;
+      const timingHours = document.getElementById('edit_timing').value;
+      const nausea = document.getElementById('edit_nausea').value;
+      const origin = document.getElementById('edit_origin').value;
+      const hematuria = document.getElementById('edit_hematuria').checked;
+
+      const crystals = document.getElementById('edit_crystals').value;
+      const leukocytes = document.getElementById('edit_leukocytes').value;
+
+      const meanHu = parseFloat(document.getElementById('edit_mean_hu').value) || 500;
+      const otherPhleboliths = document.getElementById('edit_other_phleboliths').value;
+
+      const isHydronephrosis = document.getElementById('edit_tc_hydronephrosis').checked;
+      const isUreteral = document.getElementById('edit_tc_ureteral_dilation').checked;
+      const isFat = document.getElementById('edit_tc_fat_stranding').checked;
+
+      const isRim = document.getElementById('edit_tc_rim_sign').checked;
+      const isComet = document.getElementById('edit_tc_comet_tail').checked;
+      const isLucency = document.getElementById('edit_tc_central_lucency').checked;
+
+      const pacsBehavior = document.getElementById('edit_pacs_behavior').value;
+      const pacsEstudio = document.getElementById('edit_pacs_estudio').value;
+      const pacsHallazgo = document.getElementById('edit_pacs_hallazgo').value;
+
+      // Reconstruir detected features
+      const detected_features = [
+        {
+          nombre: "Atenuación tomográfica",
+          valor: `${Math.round(meanHu)} HU`,
+          orientacion: meanHu > 550 ? "Lito" : "Flebolito"
+        }
+      ];
+      if (isRim) detected_features.push({ nombre: "Signo del halo (Rim sign)", valor: "Presente", orientacion: "Lito" });
+      if (isComet) detected_features.push({ nombre: "Cola de cometa", valor: "Presente", orientacion: "Flebolito" });
+      if (isLucency) detected_features.push({ nombre: "Lucencia central", valor: "Presente", orientacion: "Flebolito" });
+
+      const payload = {
+        patient: { name, age, sex },
+        symptoms: { pain_type: painType, side },
+        stone_score_inputs: { sex, timing_hours: timingHours, origin_race: origin, nausea_vomiting: nausea, hematuria },
+        sediment: { crystals, leukocytes, hematuria },
+        tc_findings: {
+          other_phleboliths: otherPhleboliths,
+          detected_features,
+          secondary_signs: {
+            hydronephrosis: isHydronephrosis,
+            ureteral_dilation: isUreteral,
+            fat_stranding: isFat
+          }
+        },
+        pacs: {
+          estudio_anterior: pacsEstudio,
+          hallazgo_longitudinal: pacsHallazgo,
+          conclusion_temporal: pacsBehavior === 'preexistente' ? 'Calcificación preexistente estable hace años' : (pacsBehavior === 'nueva' ? 'Lesión nueva en trayecto de excreción' : 'Sin estudio previo')
+        }
+      };
+
+      try {
+        const resp = await fetch('/api/generate_report', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const res = await resp.json();
+        updateDiagnosisDisplay(res.report, res.stone_score, payload.patient);
+      } catch (err) {
+        console.error("Error al recalcular diagnóstico:", err);
+      }
+    }
+
+    function updateDiagnosisDisplay(report, stoneScore, patient) {
+      // 1. Paciente en Vista 1
+      document.getElementById('diag_patient_name').innerText = patient.name;
+      document.getElementById('diag_patient_age').innerText = patient.age;
+      document.getElementById('diag_patient_sex').innerText = patient.sex;
+
+      // 2. Tarjeta Diagnóstico
+      document.getElementById('diag_result_title').innerText = report.orientacion;
+      document.getElementById('diag_conduct_text').innerText = report.conducta;
+
+      const probBadge = document.getElementById('diag_probability_badge');
+      if (report.tipo === 'lito') {
+        probBadge.innerText = `Alta probabilidad (${stoneScore.probabilidad_clinica})`;
+        probBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
+      } else if (report.tipo === 'flebolito') {
+        probBadge.innerText = `Alta probabilidad de flebolito (${stoneScore.probabilidad_clinica})`;
+        probBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300";
+      } else {
+        probBadge.innerText = `Presentación intermedia / dudosa`;
+        probBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200";
+      }
+
+      // Viñetas determinantes
+      const bulletsList = document.getElementById('diag_key_bullets');
+      bulletsList.innerHTML = '';
+      const keyItems = report.tipo === 'lito' ? report.punteo_lito : report.punteo_flebolito;
+      if (!keyItems || !keyItems.length) {
+        bulletsList.innerHTML = '<li class="text-slate-400 italic">Evaluación intermedia según criterios tomográficos y clínicos.</li>';
+      } else {
+        keyItems.slice(0, 5).forEach(item => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start space-x-2';
+          li.innerHTML = `<span class="text-emerald-700 font-bold mt-0.5">•</span><span>${item}</span>`;
+          bulletsList.appendChild(li);
+        });
+      }
+
+      // Badge STONE en vista validación
+      document.getElementById('val_stone_total_badge').innerText = `STONE Score: ${stoneScore.total_score} / 13 pts (${stoneScore.categoria_riesgo} Riesgo)`;
+      lucide.createIcons();
+    }
+
+    async function uploadAndAnalyzeImage() {
+      const fileInput = document.getElementById('ct_file_input');
+      if (!fileInput.files.length) return;
+
+      const formData = new FormData();
+      formData.append('image', fileInput.files[0]);
+
+      try {
+        const resp = await fetch('/api/analyze_image', { method: 'POST', body: formData });
+        const data = await resp.json();
+        if (data.error) { alert(data.error); return; }
+
+        document.getElementById('ct_display_image').src = data.annotated_image;
+        document.getElementById('diag_hu_badge').innerText = `${data.mean_hu} HU`;
+        document.getElementById('diag_mean_hu').innerText = `${data.mean_hu} HU`;
+        document.getElementById('diag_max_hu').innerText = `${data.max_hu} HU`;
+        document.getElementById('diag_sphericity_desc').innerText = data.sphericity > 0.65 ? 'Esférica regular' : 'Irregular / facetada';
+        document.getElementById('edit_mean_hu').value = data.mean_hu;
+
+        onDataChanged();
+      } catch (err) {
+        console.error("Error al procesar:", err);
+      }
+    }
+  </script>
+</body>
+</html>
